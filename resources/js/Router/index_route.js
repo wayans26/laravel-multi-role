@@ -19,6 +19,7 @@ const routes = [{
         component: () => import("../Page/menu_group.vue"),
         meta: {
             parent: "menu_group",
+
         }
     }, {
         path: prefix + "/sub/menu/group",
