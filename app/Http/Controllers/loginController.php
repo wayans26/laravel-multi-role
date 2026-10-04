@@ -2,226 +2,110 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Utils\makeid;
 use App\Http\Utils\responseMessage;
-use App\Models\department;
 use App\Models\menu_group;
 use App\Models\menu_sub_group;
-use App\Models\personal_token;
 use App\Models\user;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use stdClass;
 
 class loginController extends Controller
 {
-    //
-    function login(Request $req)
+    public function login(Request $req)
     {
-        $validator = Validator::make($req->all(), [
-            'username'  => 'required',
-            'password'  => 'required'
-        ]);
-
-        if ($validator->fails()) {
-            return responseMessage::responseValidateError($validator);
-        }
-
-        $user = user::where('username', $req->username)->first();
-
-        if (empty($user)) {
-            return responseMessage::responseMessage(0, "Username Atau Password Incorrect", 200);
-        }
-
-        if ($user->status == 0) {
-            return responseMessage::responseMessage(0, "Your Account Has Been Disabled, Please contact operation teams for further information", 200);
-        }
-
-        if (!Hash::check($req->password, $user->password)) {
-            return responseMessage::responseMessage(0, "Username Atau Password Incorrect", 200);
-        }
-
-        $token = Hash::make(makeid::createUuid());
-
-        if (personal_token::where('iduser', $user->id)->count() >= 5) {
-            personal_token::where('iduser', $user->id)->orderBy('id', 'asc')->first()->delete();
-        }
-
-        personal_token::create([
-            'iduser'    => $user->id,
-            'token'     => $token,
-            'device'    => $req->userAgent()
-        ]);
-
-        return responseMessage::responseMessageWithData(1, "Success", 200, array(
-            'token' => $token
-        ));
-    }
-    function login_mobile(Request $req)
-    {
-        $validator = Validator::make($req->all(), [
-            'username'  => 'required',
-            'password'  => 'required'
-        ]);
-
-        if ($validator->fails()) {
-            return responseMessage::responseValidateError($validator);
-        }
-
-        $user = user::leftJoin('employees', 'employees.id', '=', 'users.employee_id')
-            ->where('username', $req->username)
-            ->select('users.id', 'users.username', 'users.email', 'users.image', 'users.employee_id', 'employees.department_id', 'users.status', 'users.allow_mobile', 'users.password')
-            ->first();
-
-        if (empty($user)) {
-            return responseMessage::responseMessageWithData(0, "Username Atau Password Incorrect", 200, new stdClass());
-        }
-
-        if ($user->status == 0) {
-            return responseMessage::responseMessageWithData(0, "Your Account Has Been Disabled, Please contact operation teams for further information", 200, new stdClass());
-        }
-
-        if ($user->allow_mobile == 0) {
-            return responseMessage::responseMessageWithData(0, "Your Account Cant Login Using Mobile", 200, new stdClass());
-        }
-
-        if (!Hash::check($req->password, $user->password)) {
-            return responseMessage::responseMessageWithData(0, "Username Atau Password Incorrect", 200, new stdClass());
-        }
-
-        $token = Hash::make(makeid::createUuid());
-
-        if (personal_token::where('iduser', $user->id)->count() >= 5) {
-            personal_token::where('iduser', $user->id)->orderBy('id', 'asc')->first()->delete();
-        }
-
-        personal_token::create([
-            'iduser'    => $user->id,
-            'token'     => $token,
-            'device'    => $req->userAgent()
-        ]);
-
-        $department = department::find($user->department_id);
-
-        return responseMessage::responseMessageWithData(1, "Success", 200, array(
-            'token'         => $token,
-            'username'      => $user->username,
-            'email'         => $user->email,
-            'department'    => empty($department) ? "-" : $department->name,
-            'employee_id'   => $user->employee_id === null ? "-" : $user->employee_id,
-            'image'         => empty($user->image) ? $req->getScheme() . "://" . $req->host() . "/avatar.png" : $req->getScheme() . "://" . $req->host() . "/image/user/get/" . $user->image
-        ));
+        return $this->authenticate($req, 'web');
     }
 
-    function login_check(Request $req)
+    public function login_mobile(Request $req)
     {
-        $validate = Validator::make($req->all(), [
-            'token' => 'required'
+        return $this->authenticate($req, 'mobile');
+    }
+
+    private function authenticate(Request $req, string $channel)
+    {
+        $credentials = $req->validate([
+            'username' => 'required|string',
+            'password' => 'required|string'
         ]);
-
-        if ($validate->fails()) {
-            return responseMessage::responseValidateError($validate);
+        $user = user::where('username', $credentials['username'])->first();
+        if (! $user || ! Hash::check($credentials['password'], $user->password) || ! $user->status) {
+            return responseMessage::responseMessage(401, 'Username or password is incorrect', 401);
         }
-
-        $token = personal_token::where('token', $req->token)->first();
-
-        if (empty($token)) {
-            return responseMessage::responseMessage(401, "Unauthorized", 200);
+        if ($channel === 'mobile' && ! $user->allow_mobile) {
+            return responseMessage::responseMessage(0, 'Mobile access is disabled', 403);
         }
-
-        $user = user::find($token->iduser);
-
-        if (empty($user)) {
-            return responseMessage::responseMessage(401, "Unauthorized", 200);
+        if ($channel === 'web') {
+            Auth::guard('web')->login($user);
+            $req->session()->regenerate();
+            $req->session()->put('auth_password_hash', $user->getAuthPassword());
         }
-
-        if ($user->status == 0) {
-            personal_token::where('iduser', $user->id)->delete();
-            return responseMessage::responseMessage(401, "Your Account Has Been Disabled, Please contact operation teams for further information", 200);
+        $tokens = $user->tokens()->where('name', $channel)->orderBy('id')->get();
+        foreach ($tokens->take(max(0, $tokens->count() - 4)) as $token) {
+            $token->delete();
         }
-        return responseMessage::responseMessage(1, "Authorized", 200);
-    }
-    function login_mobile_check(Request $req)
-    {
-        $token = request()->header('token');
+        $minutes = $channel === 'web' ? config('session.lifetime', 120) : config('sanctum.mobile_expiration', 43200);
+        $token = $user->createToken($channel, ['channel:' . $channel], now()->addMinutes((int) $minutes));
 
-        if (empty($token)) {
-            return responseMessage::responseMessage(401, "Unauthorized", 401);
-        }
-
-        $personalToken = personal_token::where('token', $token)->first();
-
-        if (empty($personalToken)) {
-            return responseMessage::responseMessage(401, "Unauthorized", 401);
-        }
-
-        $user = user::find($personalToken->iduser);
-
-        if (empty($user)) {
-            return responseMessage::responseMessage(401, "Unauthorized", 401);
-        }
-
-        if ($user->status == 0 || $user->allow_mobile == 0) {
-            $personalToken->delete();
-            return responseMessage::responseMessage(401, "Your Account Has Been Disabled Or Cant Login Using Mobile, Please contact operation teams for further information", 401);
-        }
-        return responseMessage::responseMessage(1, "Authorized", 200);
+        return responseMessage::responseMessageWithData(1, 'Success', 200, [
+            'token' => $token->plainTextToken,
+            'token_type' => 'Bearer',
+            'expires_at' => $token->accessToken->expires_at,
+            'username' => $user->username,
+            'email' => $user->email,
+        ]);
     }
 
-    function tokenCheck(Request $req)
+    public function login_check(Request $req)
     {
-        $reqToken = request()->header('token');
-        $page_name = $req->has('page') ? $req->page : "none";
-
-        if (empty($reqToken)) {
-            return responseMessage::responseMessage(401, "Unauthorized", 200);
-        }
-
-        $token = Cache::remember($reqToken, Carbon::now()->addMinutes(120), function () use ($reqToken) {
-            return personal_token::where('token', $reqToken)->first();
-        });
-
-        $menu = Cache::remember($page_name, Carbon::now()->addMinutes(120), function () use ($page_name) {
-            return menu_group::join('menu_sub_groups', 'menu_sub_groups.menu_group_id', '=', 'menu_groups.id')
-                ->select('menu_groups.name as menu_group', 'menu_sub_groups.name as menu_sub')
-                ->where('menu_sub_groups.page_name', $page_name)
-                ->first();
-        });
-
-        if (empty($token)) {
-            return responseMessage::responseMessage(401, "Unauthorized", 200);
-        }
-        return responseMessage::responseMessageWithData(1, "Authorized", 200, $menu);
+        return responseMessage::responseMessage(1, 'Authorized', 200);
     }
 
-    function getNavigation(Request $req)
+    public function login_mobile_check(Request $req)
     {
-        $token = request()->header('token');
+        return $this->login_check($req);
+    }
 
-        $menu = menu_group::join('menu_sub_groups', 'menu_sub_groups.menu_group_id', '=', 'menu_groups.id')->distinct()->select('menu_groups.*')->orderBy('menu_groups.order_no', 'asc')->get();
+    public function logout(Request $req)
+    {
+        $req->user()->currentAccessToken()->delete();
+        if ($req->hasSession()) {
+            Auth::guard('web')->logout();
+            $req->session()->invalidate();
+            $req->session()->regenerateToken();
+        }
 
-        $navigation = array();
+        return responseMessage::responseMessage(1, 'Signed out', 200);
+    }
 
-        foreach ($menu as $key => $value) {
-            $submenu = menu_sub_group::join('user_has_menu_sub_groups as permission', 'permission.menu_sub_group_id', '=', 'menu_sub_groups.id')
-                ->join('users', 'users.role_id', '=', 'permission.role_id')
-                ->join('personal_tokens', 'personal_tokens.iduser', '=', 'users.id')
-                ->where([
-                    'menu_group_id'         => $value->id,
-                    'personal_tokens.token' => $token,
-                    'permission.allow_view' => 1
-                ])->select('name', 'page_name')->orderBy('order_no', 'asc')->get()->toArray();
-            if (sizeof($submenu) > 0) {
-                array_push($navigation, array(
-                    'parent'    => $value->name,
-                    'child'     => $submenu,
-                    'icon'      => $value->icon
-                ));
+    public function tokenCheck(Request $req)
+    {
+        $page = $req->input('page', 'welcome');
+        $menu = menu_group::join('menu_sub_groups', 'menu_sub_groups.menu_group_id', '=', 'menu_groups.id')
+            ->join('user_has_menu_sub_groups as permission', 'permission.menu_sub_group_id', '=', 'menu_sub_groups.id')
+            ->where('permission.role_id', $req->user()->role_id)->where('permission.allow_view', 1)
+            ->where('menu_sub_groups.page_name', $page)
+            ->select('menu_groups.name as menu_group', 'menu_sub_groups.name as menu_sub')->first();
+        if (! $menu && ! in_array($page, ['welcome', 'notFound'], true)) {
+            return responseMessage::responseMessage(0, 'Access denied', 403);
+        }
+
+        return responseMessage::responseMessageWithData(1, 'Authorized', 200, $menu);
+    }
+
+    public function getNavigation(Request $req)
+    {
+        $navigation = [];
+        foreach (menu_group::orderBy('order_no')->get() as $group) {
+            $children = menu_sub_group::join('user_has_menu_sub_groups as permission', 'permission.menu_sub_group_id', '=', 'menu_sub_groups.id')
+                ->where('permission.role_id', $req->user()->role_id)->where('permission.allow_view', 1)
+                ->where('menu_group_id', $group->id)->orderBy('order_no')
+                ->select('name', 'page_name')->get();
+            if ($children->isNotEmpty()) {
+                $navigation[] = ['parent' => $group->name, 'child' => $children, 'icon' => $group->icon];
             }
         }
-        return responseMessage::responseMessageWithData(1, "Success", 200, $navigation);
+
+        return responseMessage::responseMessageWithData(1, 'Success', 200, $navigation);
     }
 }

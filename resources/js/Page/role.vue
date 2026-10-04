@@ -2,13 +2,13 @@
     <div class="card">
         <div class="card-header">
             <bread-crumb></bread-crumb>
-            <h5>Role <button type="button" class="btn btn-primary" data-toggle="modal" data-target="#addRole"
-                    data-backdrop="static" data-keyboard="false">Add
+            <h5>Role <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRole"
+                    data-bs-backdrop="static" data-bs-keyboard="false">Add
                     New Data</button> </h5>
         </div>
         <div class="card-body">
             <div class="table-responsive" id="table_container">
-                <table class="table table-bordered" style="width: 100%" id="tableRole" v-if="!loading">
+                <table class="table table-bordered" style="width: 100%" id="tableRole" ref="dataTable" v-if="!loading">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -22,21 +22,20 @@
         </div>
     </div>
 
-    <div class="modal fade" id="addRole">
+    <div class="modal fade" tabindex="-1" aria-labelledby="addRole-title" id="addRole">
         <div class="modal-dialog modal-lg" style="max-width: 95%;">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Add Role</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
+                    <h5 class="modal-title" id="addRole-title">Add Role</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                     </button>
                 </div>
                 <Form :validation-schema="validateRole" @submit="addRole">
                     <div class="modal-body" style="max-height: 75vh;overflow-y: scroll;">
-                        <div class="form-group">
-                            <label for="input-1">Role Name *</label>
-                            <Field name="role_name" type="text" class="form-control" id="input-1"
-                                placeholder="Role Name *" v-model="role_name"></Field>
+                        <div class="mb-3">
+                            <label for="role-field-1">Role Name *</label>
+                            <Field name="role_name" type="text" class="form-control" placeholder="Role Name *"
+                                v-model="role_name" id="role-field-1"></Field>
                             <ErrorMessage style="color: red;" name="role_name" />
                         </div>
                         <div class="table-responsive" id="table_container">
@@ -63,27 +62,28 @@
                                             </td>
                                             <td>{{ item.name }}</td>
                                             <td style="text-align: center;">
-                                                <input type="checkbox" :id="item.id" :value="item.allow_view"
-                                                    class="checkbox-custom" v-model="list_sub_menu[index].allow_view" />
+                                                <input type="checkbox" :aria-label="item.name + ' - view'"
+                                                    :value="item.allow_view" class="checkbox-custom"
+                                                    v-model="list_sub_menu[index].allow_view" />
                                             </td>
                                             <td style="text-align: center;">
-                                                <input type="checkbox" :id="item.id" :value="item.allow_create"
-                                                    class="checkbox-custom"
+                                                <input type="checkbox" :aria-label="item.name + ' - create'"
+                                                    :value="item.allow_create" class="checkbox-custom"
                                                     v-model="list_sub_menu[index].allow_create" />
                                             </td>
                                             <td style="text-align: center;">
-                                                <input type="checkbox" :id="item.id" :value="item.allow_update"
-                                                    class="checkbox-custom"
+                                                <input type="checkbox" :aria-label="item.name + ' - update'"
+                                                    :value="item.allow_update" class="checkbox-custom"
                                                     v-model="list_sub_menu[index].allow_update" />
                                             </td>
                                             <td style="text-align: center;">
-                                                <input type="checkbox" :id="item.id" :value="item.allow_delete"
-                                                    class="checkbox-custom"
+                                                <input type="checkbox" :aria-label="item.name + ' - delete'"
+                                                    :value="item.allow_delete" class="checkbox-custom"
                                                     v-model="list_sub_menu[index].allow_delete" />
                                             </td>
                                             <td style="text-align: center;">
-                                                <input type="checkbox" :id="item.id" :value="item.allow_print"
-                                                    class="checkbox-custom"
+                                                <input type="checkbox" :aria-label="item.name + ' - print'"
+                                                    :value="item.allow_print" class="checkbox-custom"
                                                     v-model="list_sub_menu[index].allow_print" />
                                             </td>
                                         </tr>
@@ -93,7 +93,7 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-inverse-primary" data-dismiss="modal"><i
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><i
                                 class="fa fa-times"></i>
                             Close</button>
                         <button type="submit" class="btn btn-primary" :disabled="disabled"><i :class="{
@@ -107,21 +107,21 @@
         </div>
     </div>
 
-    <div class="modal fade" id="editRole">
+    <div class="modal fade" tabindex="-1" aria-labelledby="editRole-title" id="editRole">
         <div class="modal-dialog modal-lg" style="max-width: 95%;">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit Role</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="initValue">
-                        <span aria-hidden="true">&times;</span>
+                    <h5 class="modal-title" id="editRole-title">Edit Role</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"
+                        @click="initValue">
                     </button>
                 </div>
                 <Form :validation-schema="validateRole" @submit="editRole">
                     <div class="modal-body" style="max-height: 75vh;overflow-y: scroll;">
-                        <div class="form-group">
-                            <label for="input-1">Role Name *</label>
+                        <div class="mb-3">
+                            <label for="role-field-2">Role Name *</label>
                             <Field :disabled="isRoleDisable" name="role_name" type="text" class="form-control"
-                                id="input-1" placeholder="Role Name *" v-model="role_name"></Field>
+                                placeholder="Role Name *" v-model="role_name" id="role-field-2"></Field>
                             <ErrorMessage style="color: red;" name="role_name" />
                         </div>
                         <div class="table-responsive" id="table_container">
@@ -148,28 +148,33 @@
                                             </td>
                                             <td>{{ item.name }}</td>
                                             <td style="text-align: center;">
-                                                <input :disabled="isRoleDisable" type="checkbox" :id="item.id"
-                                                    class="checkbox-custom" :value="item.allow_view"
+                                                <input :disabled="isRoleDisable" type="checkbox"
+                                                    :aria-label="item.name + ' - view'" class="checkbox-custom"
+                                                    :value="item.allow_view"
                                                     v-model="list_sub_menu[index].allow_view" />
                                             </td>
                                             <td style="text-align: center;">
-                                                <input :disabled="isRoleDisable" type="checkbox" :id="item.id"
-                                                    class="checkbox-custom" :value="item.allow_create"
+                                                <input :disabled="isRoleDisable" type="checkbox"
+                                                    :aria-label="item.name + ' - create'" class="checkbox-custom"
+                                                    :value="item.allow_create"
                                                     v-model="list_sub_menu[index].allow_create" />
                                             </td>
                                             <td style="text-align: center;">
-                                                <input :disabled="isRoleDisable" type="checkbox" :id="item.id"
-                                                    class="checkbox-custom" :value="item.allow_update"
+                                                <input :disabled="isRoleDisable" type="checkbox"
+                                                    :aria-label="item.name + ' - update'" class="checkbox-custom"
+                                                    :value="item.allow_update"
                                                     v-model="list_sub_menu[index].allow_update" />
                                             </td>
                                             <td style="text-align: center;">
-                                                <input :disabled="isRoleDisable" type="checkbox" :id="item.id"
-                                                    class="checkbox-custom" :value="item.allow_delete"
+                                                <input :disabled="isRoleDisable" type="checkbox"
+                                                    :aria-label="item.name + ' - delete'" class="checkbox-custom"
+                                                    :value="item.allow_delete"
                                                     v-model="list_sub_menu[index].allow_delete" />
                                             </td>
                                             <td style="text-align: center;">
-                                                <input :disabled="isRoleDisable" type="checkbox" :id="item.id"
-                                                    class="checkbox-custom" :value="item.allow_print"
+                                                <input :disabled="isRoleDisable" type="checkbox"
+                                                    :aria-label="item.name + ' - print'" class="checkbox-custom"
+                                                    :value="item.allow_print"
                                                     v-model="list_sub_menu[index].allow_print" />
                                             </td>
                                         </tr>
@@ -179,8 +184,8 @@
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-inverse-primary" data-dismiss="modal" @click="initValue"><i
-                                class="fa fa-times"></i>
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"
+                            @click="initValue"><i class="fa fa-times"></i>
                             Close</button>
                         <button v-if="!isRoleDisable" type="submit" class="btn btn-primary" :disabled="disabled"><i
                                 :class="{
@@ -198,10 +203,12 @@
 </template>
 
 <script>
+import { showModal, hideModal, disposeModals } from "../utils/modal.js";
+import { mountPageTable, reloadPageTable, unmountPageTable } from "../utils/pageTable.js";
 import { Form, Field, ErrorMessage } from 'vee-validate';
 import * as yup from 'yup';
 import axios from 'axios';
-import swalNotif from '../Utils/swalNotif.js';
+import swalNotif from '../utils/swalNotif.js';
 import Swal from 'sweetalert2';
 
 export default {
@@ -217,7 +224,6 @@ export default {
             role_name: null,
             isRoleDisable: false,
             list_sub_menu: [],
-            tableRole: "",
             id: "",
             validateRole: yup.object({
                 role_name: yup.string().required("Role Name is required"),
@@ -227,14 +233,14 @@ export default {
     methods: {
         getRole() {
             const vm = this;
-            this.tableRole = $("#tableRole").DataTable(
+            mountPageTable(this, this.$refs.dataTable,
                 {
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "/api/v1/web/role/get",
                         headers: {
-                            token: localStorage.getItem('token')
+                            Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`
                         },
 
                     },
@@ -271,13 +277,13 @@ export default {
                 permission: this.list_sub_menu
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
                     vm.refresh_table();
                     vm.initValue();
-                    $("#addRole").modal("hide");
+                    hideModal("#addRole");
                     swalNotif.success(res.data.message);
                 } else {
                     swalNotif.error(res.data.message);
@@ -290,7 +296,7 @@ export default {
             });
         },
         refresh_table() {
-            this.tableRole.ajax.reload();
+            reloadPageTable(this);
         },
         initValue() {
             this.role_name = null;
@@ -312,7 +318,7 @@ export default {
             axios.post("/api/v1/web/role/menu/get", {
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -344,7 +350,7 @@ export default {
                 id: id
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -361,7 +367,7 @@ export default {
                         menu_group: item.menu_group
                     }));
 
-                    $("#editRole").modal({ backdrop: 'static', keyboard: false });
+                    showModal("#editRole");
                 }
                 else {
                     notification.notif_error(res.data.message);
@@ -382,11 +388,11 @@ export default {
                 permission: this.list_sub_menu
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
-                    $("#editRole").modal("hide");
+                    hideModal("#editRole");
                     vm.refresh_table();
                     vm.initValue();
                     swalNotif.success(res.data.message);
@@ -408,7 +414,7 @@ export default {
                 id: id
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -449,30 +455,26 @@ export default {
             });
         },
     },
-    mounted() {
+    async mounted() {
         const vm = this;
         this.loading = false;
-        setTimeout(() => {
-            this.getRole();
-            this.getListSubMenu();
+        await this.$nextTick();
+        if (!this.$refs.dataTable) return;
+        this.getRole();
+        this.getListSubMenu();
 
-            $("#tableRole").on('click', '.btnEdit', function () {
-                const id = this.id;
-                vm.getRoleById(id);
-            });
-            $("#tableRole").on('click', '.btnDelete', function () {
-                const id = this.id;
-                const ctx = $(this);
-                vm.confimDelete(id, ctx);
-            });
-            $("#tableRole").on('click', '.btnView', function () {
-                const id = this.id;
-                const ctx = $(this);
-                vm.getRoleById(id);
-                vm.isRoleDisable = true;
-
-            });
-        }, 1);
+        $(this.$refs.dataTable).on('click.blinkitTable', '.btnEdit', function () {
+            vm.getRoleById(this.id);
+        }).on('click.blinkitTable', '.btnDelete', function () {
+            vm.confimDelete(this.id, $(this));
+        }).on('click.blinkitTable', '.btnView', function () {
+            vm.getRoleById(this.id);
+            vm.isRoleDisable = true;
+        });
+    },
+    beforeUnmount() {
+        unmountPageTable(this);
+        disposeModals(['#addRole', '#editRole']);
     }
 }
 </script>

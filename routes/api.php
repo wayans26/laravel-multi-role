@@ -1,22 +1,13 @@
 <?php
 
-use App\Http\Controllers\exhibitionsController;
 use App\Http\Controllers\loginController;
+use App\Http\Controllers\resetPasswordController;
 use App\Http\Controllers\menuEditorController;
 use App\Http\Controllers\menuGroupController;
 use App\Http\Controllers\qzController;
-use App\Http\Controllers\registerController;
 use App\Http\Controllers\roleController;
 use App\Http\Controllers\userManagerController;
-use App\Http\Controllers\visitorPrint;
-use App\Http\Middleware\adminRole;
-use App\Http\Middleware\menuEditorMiddleware;
-use App\Http\Middleware\menuGroupMiddleware;
-use App\Http\Middleware\roleMiddleware;
-use App\Http\Middleware\scheduleCheck;
 use App\Http\Middleware\tokenCheck;
-use App\Http\Middleware\userRole;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 
@@ -26,21 +17,22 @@ $prefixMobile = 'mobile';
 
 Route::prefix($version)->group(function () use ($prefixWeb, $prefixMobile) {
 
-    Route::prefix($prefixWeb)->group(function () {
+    Route::prefix($prefixWeb)->middleware('web')->group(function () {
         Route::controller(loginController::class)->group(function () {
-            Route::post('/auth/login', 'login');
-            Route::post('/auth/login/check', 'login_check');
+            Route::post('/auth/login', 'login')->middleware('throttle:auth-login');
+            Route::post('/auth/login/check', 'login_check')->middleware(tokenCheck::class . ':web');
         });
 
-        Route::controller(resetPasswordController::class)->group(function () {
+        Route::controller(resetPasswordController::class)->middleware('throttle:6,1')->group(function () {
             Route::post('/auth/reset/password', 'forgotPassword');
             Route::post('/auth/reset/password/check', 'checkToken');
             Route::post('/auth/reset/password/change', 'changePassword');
         });
 
-        Route::middleware(tokenCheck::class)->group(function () {
+        Route::middleware(tokenCheck::class . ':web')->group(function () {
             // Role Check
             Route::controller(loginController::class)->group(function () {
+                Route::post('/auth/logout', 'logout');
                 Route::post('/auth/user/check', 'tokenCheck');
                 Route::post('/user/navigation/get', 'getNavigation');
             });
@@ -85,6 +77,17 @@ Route::prefix($version)->group(function () use ($prefixWeb, $prefixMobile) {
                 Route::post('/user/manager/password/change', 'changePasswordUserManager')->middleware('permission:user_manager,update');
                 Route::post('/user/manager/delete', 'deleteUserManager')->middleware('permission:user_manager,delete');
             });
+        });
+    });
+
+    Route::prefix($prefixMobile)->group(function () {
+        Route::controller(loginController::class)->group(function () {
+            Route::post('/auth/login', 'login_mobile')->middleware('throttle:auth-login');
+        });
+
+        Route::middleware(tokenCheck::class . ':mobile')->group(function () {
+            Route::post('/auth/login/check', [loginController::class, 'login_mobile_check']);
+            Route::post('/auth/logout', [loginController::class, 'logout']);
         });
     });
 });

@@ -1,85 +1,67 @@
 <template>
-    <div id="sidebar-wrapper" data-simplebar="" data-simplebar-auto-hide="true">
-        <div class="brand-logo">
-            <img :src="'/logontt.png'" style="width: 19% !important;" class="logo-icon" alt="logo icon" />
-            <h5 class="logo-text">Visitor</h5>
-        </div>
-        <ul class="sidebar-menu do-nicescrol">
-            <li class="sidebar-header">MAIN NAVIGATION</li>
-            <li v-for="(item, index) in globalNavigation" :key="index" :class="{ active: isActiveParent(item) }">
-                <a href="#" class="waves-effect">
-                    <i :class="item.icon"></i> <span>{{ item.parent }}</span>
-                    <i class="fa fa-angle-left float-right"></i>
-                </a>
-                <ul class="sidebar-submenu">
-                    <li v-for="(sub, indexsub) in item.child" :key="index" :class="{ active: isActive(sub.page_name) }">
-                        <router-link :to="{ name: sub.page_name }" class="waves-effect">
-                            <i class="fa fa-arrow-right"></i> <span>{{ sub.name }}</span>
+    <aside class="blink-sidebar">
+        <router-link :to="{ name: 'welcome' }" class="blink-brand"><img src="/blinkit.svg" alt="" width="38"
+                height="38">BlinkIT<span class="brand-dot">.</span></router-link>
+        <button class="mobile-nav-toggle btn btn-outline-light" @click="expanded = !expanded" :aria-expanded="expanded"
+            aria-controls="workspace-navigation">Menu <i class="fa fa-bars" aria-hidden="true"></i></button>
+        <nav id="workspace-navigation" :class="{ expanded }" aria-label="Main navigation">
+            <p class="nav-caption">WORKSPACE</p>
+            <router-link class="nav-item" :to="{ name: 'welcome' }" @click="expanded = false"><i class="fa fa-home"
+                    aria-hidden="true"></i>Overview</router-link>
+            <section v-for="(group, index) in globalNavigation" :key="`${group.parent}-${index}`" class="nav-group">
+                <button type="button" class="nav-group-toggle" :class="{ 'nav-group-active': hasActivePage(group) }"
+                    :aria-expanded="isGroupOpen(index)" :aria-controls="groupPanelId(index)"
+                    @click="toggleGroup(index)">
+                    <i :class="group.icon || 'fa fa-folder-o'" aria-hidden="true"></i>
+                    <span>{{ group.parent }}</span>
+                    <i class="fa fa-chevron-down nav-group-chevron" aria-hidden="true"></i>
+                </button>
+                <Transition name="nav-collapse">
+                    <div v-show="isGroupOpen(index)" :id="groupPanelId(index)" class="nav-group-items">
+                        <router-link v-for="item in group.child" :key="item.page_name" class="nav-item"
+                            :to="{ name: item.page_name }" @click="expanded = false">
+                            {{ item.name }}<span class="nav-arrow" aria-hidden="true">↗</span>
                         </router-link>
-                    </li>
-                </ul>
-
-            </li>
-            <li>
-                <a @click="confimLogout" href="javascript:void(0)" class="waves-effect"><i class="fa fa-power-off"></i>
-                    <span>Logout</span></a>
-            </li>
-        </ul>
-    </div>
+                    </div>
+                </Transition>
+            </section>
+            <button class="nav-item logout-button" :disabled="busy" @click="signOut"><i class="fa fa-sign-out"
+                    aria-hidden="true"></i>{{ busy ? 'Signing out…' : 'Sign out' }}</button>
+        </nav>
+    </aside>
 </template>
-
 <script>
-import Swal from 'sweetalert2';
-
+import { logout } from '../utils/http.js';
 export default {
-    created() { },
-    data() {
-        return {
-            items: [],
-            user: {},
-        };
+    data: () => ({ expanded: false, busy: false, openGroups: {} }),
+    watch: {
+        '$route.name': {
+            immediate: true,
+            handler() { this.openActiveGroup(); },
+        },
+        globalNavigation: {
+            deep: true,
+            handler() { this.openActiveGroup(); },
+        },
     },
     methods: {
-        logout() {
-            localStorage.removeItem('token');
-            location.href = '/auth/login';
-        },
-        isActive(routeName) {
-            return this.$route.name === routeName;
-        },
-        isActiveParent(item) {
-            return Array.isArray(item?.child) && item.child.some((c) => c.page_name === this.$route.name);
-        },
-        isMandatoryPage(routeName) {
-            const mandatory = [
-                'welcome'
-            ];
-
-            return mandatory.includes(this.$route.name);
-        },
-        confimLogout() {
-            const vm = this;
-            Swal.fire({
-                icon: "warning",
-                title: "Warning",
-                allowOutsideClick: false,
-                allowEscapeKey: false,
-                text: "Are you sure you want to logout!",
-                confirmButtonColor: "#3085d6",
-                confirmButtonText: "Yes!",
-                cancelButtonText: "No, cancel!",
-                showCancelButton: true,
-                didOpen: () => {
-                    Swal.showLoading();
-                    setTimeout(() => { Swal.hideLoading() }, 1000)
-                }
-            }).then((result) => {
-                $(".confirm").attr('disabled', 'disabled');
-                if (result.isConfirmed) {
-                    vm.logout();
-                }
+        groupPanelId(index) { return `nav-group-items-${index}`; },
+        isGroupOpen(index) { return Boolean(this.openGroups[index]); },
+        hasActivePage(group) { return group.child.some(item => item.page_name === this.$route.name); },
+        toggleGroup(index) { this.openGroups[index] = !this.isGroupOpen(index); },
+        openActiveGroup() {
+            this.globalNavigation.forEach((group, index) => {
+                if (this.hasActivePage(group)) this.openGroups[index] = true;
             });
-        }
-    }
+        },
+        async signOut() {
+            const result = await this.$swal({ title: 'Sign out of BlinkIT?', icon: 'question', showCancelButton: true, confirmButtonText: 'Sign out' });
+            if (!result.isConfirmed) return;
+            this.busy = true;
+            try { await logout(); }
+            catch { this.$swal({ icon: 'error', text: 'Unable to sign out. Please try again.' }); }
+            finally { this.busy = false; }
+        },
+    },
 };
 </script>

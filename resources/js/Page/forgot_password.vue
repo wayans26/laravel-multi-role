@@ -1,19 +1,19 @@
 <template>
-    <div class="card card-authentication1 mx-auto my-5">
+    <div class="auth-form card">
         <div class="card-body">
             <router-link :to="{ name: 'login' }" class="btn btn-outline-dark btn-sm waves-effect waves-light"> <i
                     class="fa fa-arrow-left"></i> Back</router-link>
             <div class="card-content p-2">
                 <div class="text-center">
-                    <img :src="'/logontt.png'" style="width: 50%;" alt="logo icon">
+                    <span class="auth-wordmark">BlinkIT.</span>
                 </div>
                 <div class="card-title text-uppercase text-center py-3">Reset Password</div>
                 <Form @submit="forgot_password" :validation-schema="validate">
-                    <div class="form-group">
-                        <label for="input-1">Email</label>
+                    <div class="mb-3">
+                        <label for="forgot_password-field-1">Email</label>
                         <div class="position-relative has-icon-right">
-                            <Field name="email" type="email" class="form-control input-shadow" id="input-1"
-                                placeholder="Email Address" v-model="email">
+                            <Field name="email" type="email" class="form-control input-shadow"
+                                placeholder="Email Address" v-model="email" id="forgot_password-field-1">
                             </Field>
                             <div class="form-control-position">
                                 <i class="icon-user"></i>
@@ -24,7 +24,7 @@
                     <button type="submit" :disabled="loading" class="
                                 btn btn-primary
                                 shadow-primary
-                                btn-block
+                                w-100
                                 waves-effect waves-light
                             ">
                         <i :class="{
@@ -42,8 +42,8 @@
 <script>
 import { Form, Field, ErrorMessage } from 'vee-validate';
 import * as yup from 'yup';
-import swalNotif from '../Utils/swalNotif.js';
-import axios from 'axios';
+import swalNotif from '../utils/swalNotif.js';
+import axios from '../utils/http.js';
 export default {
     components: {
         Form,

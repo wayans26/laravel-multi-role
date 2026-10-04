@@ -27,4 +27,5 @@ const router = createRouter({
     routes,
 });
 
+router.afterEach(to => { document.title = `${to.name === 'login' ? 'Sign in' : 'Reset password'} | BlinkIT Project`; });
 export default router;

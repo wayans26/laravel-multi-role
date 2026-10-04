@@ -1,17 +1,17 @@
 <template>
-    <div class="card card-authentication1 mx-auto my-5">
+    <div class="auth-form card">
         <div class="card-body">
             <div class="card-content p-2">
                 <div class="text-center">
-                    <img :src="'/logontt.png'" style="width: 50%;" alt="logo icon">
+                    <span class="auth-wordmark">BlinkIT.</span>
                 </div>
                 <div class="card-title text-uppercase text-center py-3">Reset Password</div>
                 <Form @submit="changePassword" :validation-schema="validate">
-                    <div class="form-group">
-                        <label for="input-1">New Password</label>
+                    <div class="mb-3">
+                        <label for="forgot_password_change-field-1">New Password</label>
                         <div class="position-relative has-icon-right">
-                            <Field name="password" type="password" class="form-control input-shadow" id="input-1"
-                                placeholder="New Password" v-model="password">
+                            <Field name="password" type="password" class="form-control input-shadow"
+                                autocomplete="new-password" placeholder="New Password" v-model="password" id="forgot_password_change-field-1">
                             </Field>
                             <div class="form-control-position">
                                 <i class="icon-lock"></i>
@@ -19,11 +19,11 @@
                         </div>
                         <ErrorMessage style="color: red;" name="password" />
                     </div>
-                    <div class="form-group">
-                        <label for="input-1">Confirm New Password</label>
+                    <div class="mb-3">
+                        <label for="forgot_password_change-field-2">Confirm New Password</label>
                         <div class="position-relative has-icon-right">
                             <Field name="confirm_password" type="password" class="form-control input-shadow"
-                                id="input-1" placeholder="Confirm New Password" v-model="confirm_password">
+                                autocomplete="new-password" placeholder="Confirm New Password" v-model="confirm_password" id="forgot_password_change-field-2">
                             </Field>
                             <div class="form-control-position">
                                 <i class="icon-lock"></i>
@@ -34,7 +34,7 @@
                     <button type="submit" :disabled="loading" class="
                                 btn btn-primary
                                 shadow-primary
-                                btn-block
+                                w-100
                                 waves-effect waves-light
                             ">
                         <i :class="{
@@ -52,8 +52,8 @@
 <script>
 import { Form, Field, ErrorMessage } from 'vee-validate';
 import * as yup from 'yup';
-import swalNotif from '../Utils/swalNotif.js';
-import axios from 'axios';
+import swalNotif from '../utils/swalNotif.js';
+import axios from '../utils/http.js';
 export default {
     components: {
         Form,
@@ -67,8 +67,8 @@ export default {
             token: this.$route.query.token,
             loading: false,
             validate: yup.object({
-                password: yup.string().required("New Password is required").min(6, "Password must be at least 6 characters"),
-                confirm_password: yup.string().required("Confirm New Password is required").min(6, "Password must be at least 6 characters").oneOf([yup.ref("password"), null], "Passwords must match"),
+                password: yup.string().required("New Password is required").min(8, "Password must be at least 8 characters"),
+                confirm_password: yup.string().required("Confirm New Password is required").min(8, "Password must be at least 8 characters").oneOf([yup.ref("password"), null], "Passwords must match"),
             }),
         }
     },
@@ -80,7 +80,8 @@ export default {
             axios.post("/api/v1/web/auth/reset/password/change", {
                 password: this.password,
                 confirm_password: this.confirm_password,
-                token: this.token
+                token: this.token,
+                email: this.$route.query.email
             }).then(res => {
                 if (res.data.status === 1) {
                     swalNotif.success(res.data.message);
@@ -99,7 +100,8 @@ export default {
             const vm = this;
             vm.globalLoader.show = true;
             axios.post("/api/v1/web/auth/reset/password/check", {
-                token: this.token
+                token: this.token,
+                email: this.$route.query.email
             }).then(res => {
                 if (res.data.status === 1) {
                     vm.globalLoader.show = false;

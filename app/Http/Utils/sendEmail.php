@@ -22,8 +22,8 @@ class sendEmail
         $dataToSend = array(
             'url'               => $url,
             'subject'           => $exhibitions->keterangan,
-            'from'              => 'no.reply@reg-gemindonesia.net',
-            'from_name'         => 'GEM Indonesia',
+            'from' => config('mail.from.address'),
+            'from_name' => config('mail.from.name', 'BlinkIT'),
             'idexhibitions'     => $exhibitions->idexhibitions,
             'name'              => $req->name,
             'first_name'        => $req->name,

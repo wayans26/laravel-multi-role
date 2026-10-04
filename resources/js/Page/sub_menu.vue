@@ -2,13 +2,13 @@
     <div class="card">
         <div class="card-header">
             <bread-crumb></bread-crumb>
-            <h5>Menu Editor <button type="button" class="btn btn-primary" data-toggle="modal"
-                    data-target="#addSubMenuGroup" data-backdrop="static" data-keyboard="false">Add
+            <h5>Menu Editor <button type="button" class="btn btn-primary" data-bs-toggle="modal"
+                    data-bs-target="#addSubMenuGroup" data-bs-backdrop="static" data-bs-keyboard="false">Add
                     New Data</button> </h5>
         </div>
         <div class="card-body">
             <div class="table-responsive" id="table_container">
-                <table class="table table-bordered" style="width: 100%" id="tableSubMenu" v-if="!loading">
+                <table class="table table-bordered" style="width: 100%" id="tableSubMenu" ref="dataTable" v-if="!loading">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -24,44 +24,43 @@
         </div>
     </div>
 
-    <div class="modal fade" id="addSubMenuGroup">
+    <div class="modal fade" tabindex="-1" aria-labelledby="addSubMenuGroup-title" id="addSubMenuGroup">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Add Menu Editor</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
+                    <h5 class="modal-title" id="addSubMenuGroup-title">Add Menu Editor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
                     </button>
                 </div>
                 <Form :validation-schema="validateRole" @submit="add_sub_menu">
                     <div class="modal-body">
-                        <div class="form-group">
-                            <label for="input-1">Name *</label>
-                            <Field name="name" type="text" class="form-control" id="input-1" placeholder="Name *"
-                                v-model="name"></Field>
+                        <div class="mb-3">
+                            <label for="sub_menu-field-1">Name *</label>
+                            <Field name="name" type="text" class="form-control" placeholder="Name *"
+                                v-model="name" id="sub_menu-field-1"></Field>
                             <ErrorMessage style="color: red;" name="name" />
                         </div>
-                        <div class="form-group">
-                            <label for="input-1">Order No *</label>
-                            <Field name="order_no" type="number" class="form-control" id="input-1"
-                                placeholder="Order No *" v-model="order_no"></Field>
+                        <div class="mb-3">
+                            <label for="sub_menu-field-2">Order No *</label>
+                            <Field name="order_no" type="number" class="form-control"
+                                placeholder="Order No *" v-model="order_no" id="sub_menu-field-2"></Field>
                             <ErrorMessage style="color: red;" name="order_no" />
                         </div>
-                        <div class="form-group">
-                            <label for="input-1">Page Name</label>
-                            <v-select class="form-control" placeholder="Select an Icon" :options="listPageName"
+                        <div class="mb-3">
+                            <label for="sub_menu-select-1">Page Name</label>
+                            <v-select input-id="sub_menu-select-1" class="form-control" placeholder="Select an Icon" :options="listPageName"
                                 label="label" :reduce="option => option.value" v-model="page_name"></v-select>
                             <ErrorMessage style="color: red;" name="page_name" />
                         </div>
-                        <div class="form-group">
-                            <label for="input-1">Menu Group</label>
-                            <v-select class="form-control" placeholder="Select an Icon" :options="listMenuGroup"
+                        <div class="mb-3">
+                            <label for="sub_menu-select-2">Menu Group</label>
+                            <v-select input-id="sub_menu-select-2" class="form-control" placeholder="Select an Icon" :options="listMenuGroup"
                                 label="label" :reduce="option => option.value" v-model="selectedMenuGroup"></v-select>
                             <ErrorMessage style="color: red;" name="selectedMenuGroup" />
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-inverse-primary" data-dismiss="modal"><i
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><i
                                 class="fa fa-times"></i>
                             Close</button>
                         <button type="submit" class="btn btn-primary" :disabled="disabled"><i :class="{
@@ -74,44 +73,43 @@
             </div>
         </div>
     </div>
-    <div class="modal fade" id="editSubMenuGroup">
+    <div class="modal fade" tabindex="-1" aria-labelledby="editSubMenuGroup-title" id="editSubMenuGroup">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title">Edit Menu Editor</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" @click="initValue">
-                        <span aria-hidden="true">&times;</span>
+                    <h5 class="modal-title" id="editSubMenuGroup-title">Edit Menu Editor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" @click="initValue">
                     </button>
                 </div>
                 <Form :validation-schema="validateRole" @submit="edit_sub_menu">
                     <div class="modal-body">
-                        <div class="form-group">
-                            <label for="input-1">Name *</label>
-                            <Field name="name" type="text" class="form-control" id="input-1" placeholder="Name *"
-                                v-model="name"></Field>
+                        <div class="mb-3">
+                            <label for="sub_menu-field-3">Name *</label>
+                            <Field name="name" type="text" class="form-control" placeholder="Name *"
+                                v-model="name" id="sub_menu-field-3"></Field>
                             <ErrorMessage style="color: red;" name="name" />
                         </div>
-                        <div class="form-group">
-                            <label for="input-1">Order No *</label>
-                            <Field name="order_no" type="number" class="form-control" id="input-1"
-                                placeholder="Order No *" v-model="order_no"></Field>
+                        <div class="mb-3">
+                            <label for="sub_menu-field-4">Order No *</label>
+                            <Field name="order_no" type="number" class="form-control"
+                                placeholder="Order No *" v-model="order_no" id="sub_menu-field-4"></Field>
                             <ErrorMessage style="color: red;" name="order_no" />
                         </div>
-                        <div class="form-group">
-                            <label for="input-1">Page Name</label>
-                            <v-select class="form-control" placeholder="Select an Icon" :options="listPageName"
+                        <div class="mb-3">
+                            <label for="sub_menu-select-3">Page Name</label>
+                            <v-select input-id="sub_menu-select-3" class="form-control" placeholder="Select an Icon" :options="listPageName"
                                 label="label" :reduce="option => option.value" v-model="page_name"></v-select>
                             <ErrorMessage style="color: red;" name="page_name" />
                         </div>
-                        <div class="form-group">
-                            <label for="input-1">Menu Group</label>
-                            <v-select class="form-control" placeholder="Select an Icon" :options="listMenuGroup"
+                        <div class="mb-3">
+                            <label for="sub_menu-select-4">Menu Group</label>
+                            <v-select input-id="sub_menu-select-4" class="form-control" placeholder="Select an Icon" :options="listMenuGroup"
                                 label="label" :reduce="option => option.value" v-model="selectedMenuGroup"></v-select>
                             <ErrorMessage style="color: red;" name="selectedMenuGroup" />
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-inverse-primary" data-dismiss="modal" @click="initValue"><i
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal" @click="initValue"><i
                                 class="fa fa-times"></i>
                             Close</button>
                         <button type="submit" class="btn btn-primary" :disabled="disabled"><i :class="{
@@ -129,12 +127,14 @@
 </template>
 
 <script>
+import { showModal, hideModal, disposeModals } from "../utils/modal.js";
+import { mountPageTable, reloadPageTable, unmountPageTable } from "../utils/pageTable.js";
 import { Form, Field, ErrorMessage } from 'vee-validate';
 import * as yup from 'yup';
 import axios from 'axios';
-import swalNotif from '../Utils/swalNotif.js';
+import swalNotif from '../utils/swalNotif.js';
 import Swal from 'sweetalert2';
-import listPageName from '../Utils/listPageName.js';
+import listPageName from '../utils/listPageName.js';
 
 export default {
     components: {
@@ -146,7 +146,6 @@ export default {
         return {
             disabled: false,
             loading: true,
-            tableSubMenuGroup: "",
             name: null,
             order_no: null,
             listMenuGroup: [],
@@ -163,14 +162,14 @@ export default {
     methods: {
         get_sub_menu() {
             const vm = this;
-            this.tableSubMenuGroup = $("#tableSubMenu").DataTable(
+            mountPageTable(this, this.$refs.dataTable,
                 {
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "/api/v1/web/menu/editor/get",
                         headers: {
-                            token: localStorage.getItem('token')
+                            Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`
                         },
 
                     },
@@ -230,7 +229,7 @@ export default {
         getMenuGroup() {
             axios.post("/api/v1/web/menu/editor/group/get", {}, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -265,13 +264,13 @@ export default {
                 page_name: this.page_name
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
                     vm.refresh_table();
                     vm.initValue();
-                    $("#addSubMenuGroup").modal("hide");
+                    hideModal("#addSubMenuGroup");
                     swalNotif.success(res.data.message);
                 } else {
                     swalNotif.error(res.data.message);
@@ -287,7 +286,7 @@ export default {
             });
         },
         refresh_table() {
-            this.tableSubMenuGroup.ajax.reload();
+            reloadPageTable(this);
         },
         initValue() {
             this.name = null;
@@ -304,7 +303,7 @@ export default {
                 id: id
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -314,7 +313,7 @@ export default {
                     vm.selectedMenuGroup = res.data.data.menu_group_id;
                     vm.page_name = res.data.data.page_name;
 
-                    $("#editSubMenuGroup").modal({ backdrop: 'static', keyboard: false });
+                    showModal("#editSubMenuGroup");
                 }
                 else {
                     swalNotif.info(res.data.message);
@@ -345,11 +344,11 @@ export default {
                 page_name: this.page_name,
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
-                    $("#editSubMenuGroup").modal("hide");
+                    hideModal("#editSubMenuGroup");
                     vm.refresh_table();
                     vm.initValue();
                     swalNotif.success(res.data.message);
@@ -371,7 +370,7 @@ export default {
                 id: id
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -412,23 +411,23 @@ export default {
             });
         }
     },
-    mounted() {
+    async mounted() {
         const vm = this;
         this.loading = false;
-        setTimeout(() => {
-            this.get_sub_menu();
-            this.getMenuGroup();
+        await this.$nextTick();
+        if (!this.$refs.dataTable) return;
+        this.get_sub_menu();
+        this.getMenuGroup();
 
-            $("#tableSubMenu").on('click', '.btnEdit', function () {
-                const id = this.id;
-                vm.getSubMenuById(id);
-            });
-            $("#tableSubMenu").on('click', '.btnDelete', function () {
-                const id = this.id;
-                const ctx = $(this);
-                vm.confimDelete(id, ctx);
-            });
-        }, 1);
+        $(this.$refs.dataTable).on('click.blinkitTable', '.btnEdit', function () {
+            vm.getSubMenuById(this.id);
+        }).on('click.blinkitTable', '.btnDelete', function () {
+            vm.confimDelete(this.id, $(this));
+        });
+    },
+    beforeUnmount() {
+        unmountPageTable(this);
+        disposeModals(['#addSubMenuGroup', '#editSubMenuGroup']);
     }
 }
 </script>

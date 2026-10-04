@@ -26,8 +26,8 @@ class menuEditorController extends Controller
         return DataTables::of($menuEditor)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-                $btn = '<button type="button" id="' . $row->id . '" class="btn btn-info btn-sm btnEdit"><i class="zmdi zmdi-edit"></i></button> ';
-                $btn .= '<button type="button" id="' . $row->id . '" class="btn btn-danger btn-sm btnDelete"><i class="fa fa-trash"></i></button> ';
+                $btn = '<button type="button" id="' . $row->id . '" class="btn btn-info btn-sm btnEdit" aria-label="Edit"><i class="zmdi zmdi-edit"></i></button> ';
+                $btn .= '<button type="button" id="' . $row->id . '" class="btn btn-danger btn-sm btnDelete" aria-label="Delete"><i class="fa fa-trash"></i></button> ';
 
                 return $btn;
             })

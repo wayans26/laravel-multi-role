@@ -72,5 +72,5 @@
     </table><br />
     <p>We look forward to welcoming you at the event.<br />
         <br />Yours sincerely<br /><br />
-    <p>GEM Indonesia Team</p>
+    <p>BlinkIT Project Team</p>
 </div>

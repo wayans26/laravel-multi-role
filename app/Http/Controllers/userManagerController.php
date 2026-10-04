@@ -4,11 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Http\Utils\makeid;
 use App\Http\Utils\responseMessage;
-use App\Models\department;
-use App\Models\employee;
 use App\Models\file;
 use App\Models\menu_sub_group;
-use App\Models\personal_token;
 use App\Models\role;
 use App\Models\user;
 use Illuminate\Http\Request;
@@ -30,12 +27,12 @@ class userManagerController extends Controller
         return DataTables::of($user)
             ->addIndexColumn()
             ->addColumn('action', function ($row) {
-                $btn = '<button type="button" id="' . $row->id . '" class="btn btn-info btn-sm btnEdit"><i class="zmdi zmdi-edit"></i></button> ';
-                $btn .= '<button type="button" id="' . $row->id . '" class="btn btn-danger btn-sm btnDelete"><i class="fa fa-trash"></i></button> ';
+                $btn = '<button type="button" id="' . $row->id . '" class="btn btn-info btn-sm btnEdit" aria-label="Edit"><i class="zmdi zmdi-edit"></i></button> ';
+                $btn .= '<button type="button" id="' . $row->id . '" class="btn btn-danger btn-sm btnDelete" aria-label="Delete"><i class="fa fa-trash"></i></button> ';
                 return $btn;
             })
             ->addColumn('username', function ($row) {
-                return '<a href="javascript:void(0)" id="' . $row->id . '" class="btnView">' . $row->username . '</a>';
+                return '<a href="javascript:void(0)" id="' . $row->id . '" class="btnView">' . e($row->username) . '</a>';
             })
             ->rawColumns(['action', 'username'])
             ->make(true);
@@ -47,8 +44,9 @@ class userManagerController extends Controller
             'username'      => 'required',
             'full_name'     => 'required',
             'phone'         => 'required',
-            'email'         => 'required',
+            'email'         => 'required|email',
             'role'          => 'required',
+            'allow_mobile'  => 'sometimes|boolean',
         ]);
 
         if ($validator->fails()) {
@@ -80,6 +78,7 @@ class userManagerController extends Controller
             'phone'         => $req->phone,
             'email'         => $req->email,
             'password'      => Hash::make("123456"),
+            'allow_mobile'  => $req->boolean('allow_mobile'),
             'role_id'       => $role->id
         ]);
 
@@ -122,8 +121,9 @@ class userManagerController extends Controller
             'username'      => 'required',
             'full_name'     => 'required',
             'phone'         => 'required',
-            'email'         => 'required',
+            'email'         => 'required|email',
             'role'          => 'required',
+            'allow_mobile'  => 'sometimes|boolean',
             'id'            => 'required'
         ]);
 
@@ -150,6 +150,10 @@ class userManagerController extends Controller
             return responseMessage::responseMessage(0, "Role not found", 200);
         }
 
+        if (user::where('email', $req->email)->where('id', '!=', $user->id)->exists()) {
+            return responseMessage::responseMessage(0, 'Email already exists', 422);
+        }
+
         $fileId = null;
 
         $user->update([
@@ -157,6 +161,7 @@ class userManagerController extends Controller
             'full_name'     => $req->full_name,
             'phone'         => $req->phone,
             'email'         => $req->email,
+            'allow_mobile'  => $req->boolean('allow_mobile'),
             'role_id'       => $role->id,
         ]);
 

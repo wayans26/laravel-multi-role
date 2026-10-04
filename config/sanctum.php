@@ -47,6 +47,7 @@ return [
     */
 
     'expiration' => null,
+    'mobile_expiration' => (int) env('SANCTUM_MOBILE_EXPIRATION', 43200),
 
     /*
     |--------------------------------------------------------------------------

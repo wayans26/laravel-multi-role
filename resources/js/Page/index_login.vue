@@ -1,75 +1,36 @@
-<style>
-/* contoh tambahkan ini di style scoped di komponen atau di css globalmu */
-.loader-container {
-    position: absolute;
-    z-index: 999999;
-    background: rgb(255 255 255 / 58%);
-    width: 100vw;
-    height: 100vh;
-    text-align: -webkit-center;
-    align-content: center;
-    color: black;
-}
-
-.loader {
-    width: 50px;
-    aspect-ratio: 1;
-    display: grid;
-    border: 4px solid #0000;
-    border-radius: 50%;
-    border-color: #ccc #0000;
-    animation: l16 1s infinite linear;
-}
-
-.loader::before,
-.loader::after {
-    content: "";
-    grid-area: 1/1;
-    margin: 2px;
-    border: inherit;
-    border-radius: 50%;
-}
-
-.loader::before {
-    border-color: #f03355 #0000;
-    animation: inherit;
-    animation-duration: .5s;
-    animation-direction: reverse;
-}
-
-.loader::after {
-    margin: 8px;
-}
-
-@keyframes l16 {
-    100% {
-        transform: rotate(1turn)
-    }
-}
-</style>
 <template>
-    <div class="loader-container" v-if="globalLoader.show">
-        <div class="loader"></div>
-    </div>
-    <div id="wrapper">
-        <div style="min-height: 94vh;">
-            <router-view>
-            </router-view>
+    <div class="auth-layout">
+        <section class="auth-story">
+            <a class="blink-brand" href="/auth/login"
+                ><img
+                    src="/blinkit.svg"
+                    alt=""
+                    width="42"
+                    height="42"
+                />BlinkIT.</a
+            >
+            <div>
+                <span class="eyebrow">LESS FRICTION. MORE FOCUS.</span>
+                <h1>Good work<br />starts here<span>.</span></h1>
+                <p>
+                    A thoughtful workspace for your people,<br />permissions,
+                    and possibilities.
+                </p>
+                <div class="auth-art" aria-hidden="true">
+                    <span>↗</span><i></i><b>Make it happen.</b>
+                </div>
+            </div>
+            <span class="auth-caption">YOUR NEXT CHAPTER, ORGANIZED.</span>
+        </section>
+        <main class="auth-main"><router-view /><landing-footer /></main>
+        <div v-if="globalLoader.show" class="loader-container" role="status">
+            <div class="spinner-border text-primary">
+                <span class="visually-hidden">Loading...</span>
+            </div>
         </div>
-
-        <a href="javaScript:void();" class="back-to-top"><i class="fa fa-angle-double-up"></i>
-        </a>
-        <landing-footer style="width: 100%;left: 0px;" v-if="this.$route.name !== 'notFound'"></landing-footer>
     </div>
 </template>
-
 <script>
 import landingFooter from "../components/landing_footer.vue";
-
-
-export default {
-    components: {
-        landingFooter
-    },
-};
+export default { components: { landingFooter } };
 </script>

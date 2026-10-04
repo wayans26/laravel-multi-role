@@ -3,35 +3,46 @@
 namespace App\Http\Middleware;
 
 use App\Http\Utils\responseMessage;
-use App\Models\personal_token;
 use App\Models\user;
-use Carbon\Carbon;
 use Closure;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\Sanctum;
 use Symfony\Component\HttpFoundation\Response;
 
 class tokenCheck
 {
-    /**
-     * Handle an incoming request.
-     *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
-     */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $channel = 'web'): Response
     {
-        $token = $request->header('token');
-        if (empty($token)) {
-            return responseMessage::responseMessage(401, "Unauthorized", 401);
+        $bearer = $request->bearerToken();
+        $model = Sanctum::$personalAccessTokenModel;
+        $token = $bearer ? $model::findToken($bearer) : null;
+        $expiration = config('sanctum.expiration');
+        if (! $token || ($token->expires_at && $token->expires_at->isPast())
+            || ($expiration && $token->created_at->lte(now()->subMinutes((int) $expiration)))) {
+            return responseMessage::responseMessage(401, 'Unauthorized', 401);
         }
-        $pt = personal_token::select('iduser')->where('token', $token)->first();
-        if (!empty($pt)) {
-            $users = Cache::remember($token, Carbon::now()->addMinutes(120), function () use ($pt) {
-                return user::select('id', 'username', 'full_name')->where('id', $pt->iduser)->first();
-            });
-            $request->merge(['users' => $users]);
-            return $next($request);
+        $user = $token->tokenable;
+        if (! $user instanceof user || ! $user->status) {
+            return responseMessage::responseMessage(401, 'Unauthorized', 401);
         }
-        return responseMessage::responseMessage(401, "Unauthorized", 401);
+        if (! in_array('channel:'.$channel, $token->abilities ?? [], true)) {
+            return responseMessage::responseMessage(0, 'Token is not permitted for this channel', 403);
+        }
+        if ($channel === 'web') {
+            $sessionUser = Auth::guard('web')->user();
+            if (! $sessionUser || (string) $sessionUser->getAuthIdentifier() !== (string) $user->getKey()
+                || $request->session()->get('auth_password_hash') !== $user->getAuthPassword()) {
+                return responseMessage::responseMessage(401, 'Session expired. Please sign in again.', 401);
+            }
+        } elseif ($channel !== 'mobile' || ! $user->allow_mobile) {
+            return responseMessage::responseMessage(0, 'Mobile access is disabled', 403);
+        }
+        $user->withAccessToken($token);
+        $request->setUserResolver(fn () => $user);
+        $request->attributes->set('users', $user);
+        $token->forceFill(['last_used_at' => now()])->save();
+
+        return $next($request);
     }
 }

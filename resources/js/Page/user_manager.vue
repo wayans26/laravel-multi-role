@@ -9,7 +9,7 @@
         </div>
         <div class="card-body">
             <div class="table-responsive" id="table_container">
-                <table class="table table-bordered" style="width: 100%" id="tableUserManager" v-if="!loading">
+                <table class="table table-bordered" style="width: 100%" id="tableUserManager" ref="dataTable" v-if="!loading">
                     <thead>
                         <tr>
                             <th>#</th>
@@ -35,14 +35,14 @@
                         <i class="fa fa-arrow-left"></i>
                     </button>
                     <button v-if="!isEdit && page === 'add'" type="button"
-                        class="btn btn-outline-danger waves-effect waves-light mr-1" @click="changePage('view')">
-                        Cancle
+                        class="btn btn-outline-danger waves-effect waves-light me-1" @click="changePage('view')">
+                        Cancel
                     </button>
                     <button v-if="isEdit && page === 'edit'" type="button"
-                        class="btn btn-outline-danger waves-effect waves-light mr-1" @click="isEdit = false"> Cancle
+                        class="btn btn-outline-danger waves-effect waves-light me-1" @click="isEdit = false"> Cancel
                     </button>
                     <button v-if="!isEdit && page === 'edit'" type="button"
-                        class="btn btn-success waves-effect waves-light mr-1" @click="isEdit = true">
+                        class="btn btn-success waves-effect waves-light me-1" @click="isEdit = true">
                         Edit Data
                     </button>
                     <button v-if="!isEdit && page === 'edit'" type="button" class="btn btn-primary"
@@ -60,13 +60,13 @@
                     'btn': true,
                     'btn-outline-primary': !isSubActive('general'),
                     'btn-primary': isSubActive('general'),
-                    'ml-1': true
+                    'ms-1': true
                 }" @click="changeSubPage('general')">General</button>
                 <button type="button" :class="{
                     'btn': true,
                     'btn-outline-primary': !isSubActive('role'),
                     'btn-primary': isSubActive('role'),
-                    'ml-1': true
+                    'ms-1': true
                 }" @click="changeSubPage('role')">Access Right</button>
                 <br><br>
                 <div class="card" v-show="subPage === 'general'">
@@ -74,37 +74,41 @@
                         <h5>Profile Details</h5>
                     </div>
                     <div class="card-body">
-                        <div class="form-group">
-                            <label>Username *</label>
+                        <div class="mb-3">
+                            <label for="user_manager-field-1">Username *</label>
                             <Field name="username" type="text" class="form-control" :disabled="!isEdit"
-                                placeholder="Username *" v-model="username">
+                                placeholder="Username *" v-model="username" id="user_manager-field-1">
                             </Field>
                             <ErrorMessage style="color: red;" name="username" />
                         </div>
-                        <div class="form-group">
-                            <label>Full Name *</label>
+                        <div class="mb-3">
+                            <label for="user_manager-field-2">Full Name *</label>
                             <Field name="fullName" type="text" class="form-control" :disabled="!isEdit"
-                                placeholder="Full Name *" v-model="fullName">
+                                placeholder="Full Name *" v-model="fullName" id="user_manager-field-2">
                             </Field>
                             <ErrorMessage style="color: red;" name="fullName" />
                         </div>
-                        <div class="form-group">
-                            <label>Phone Number *</label>
+                        <div class="mb-3">
+                            <label for="user_manager-field-3">Phone Number *</label>
                             <Field name="phoneNumber" type="text" class="form-control" :disabled="!isEdit"
-                                placeholder="Phone Number *" v-model="phoneNumber">
+                                placeholder="Phone Number *" v-model="phoneNumber" id="user_manager-field-3">
                             </Field>
                             <ErrorMessage style="color: red;" name="phoneNumber" />
                         </div>
-                        <div class="form-group">
-                            <label>Email *</label>
+                        <div class="mb-3">
+                            <label for="user_manager-field-4">Email *</label>
                             <Field name="email" type="text" class="form-control" placeholder="Email *"
-                                :disabled="!isEdit" v-model="email">
+                                :disabled="!isEdit" v-model="email" id="user_manager-field-4">
                             </Field>
                             <ErrorMessage style="color: red;" name="email" />
                         </div>
-                        <div class="form-group">
-                            <label>Role *</label>
-                            <v-select class="form-control" placeholder="Select an Role" :options="listRole"
+                        <div class="form-check mb-3">
+                            <input id="allow-mobile" class="form-check-input" type="checkbox" v-model="allowMobile" :disabled="!isEdit">
+                            <label for="allow-mobile" class="form-check-label">Allow mobile access</label>
+                        </div>
+                        <div class="mb-3">
+                            <label for="user_manager-select-1">Role *</label>
+                            <v-select input-id="user_manager-select-1" class="form-control" placeholder="Select an Role" :options="listRole"
                                 :disabled="!isEdit" label="label" :reduce="option => option.value"
                                 v-model="selectedRole">
                             </v-select>
@@ -136,23 +140,23 @@
                                         </td>
                                         <td>{{ item.name }}</td>
                                         <td style="text-align: center;">
-                                            <input type="checkbox" :id="item.id" disabled :checked="item.allow_view"
+                                            <input type="checkbox" :aria-label="item.name + ' - view'" disabled :checked="item.allow_view"
                                                 class="checkbox-custom" />
                                         </td>
                                         <td style="text-align: center;">
-                                            <input type="checkbox" :id="item.id" disabled :checked="item.allow_create"
+                                            <input type="checkbox" :aria-label="item.name + ' - create'" disabled :checked="item.allow_create"
                                                 class="checkbox-custom" />
                                         </td>
                                         <td style="text-align: center;">
-                                            <input type="checkbox" :id="item.id" disabled :checked="item.allow_update"
+                                            <input type="checkbox" :aria-label="item.name + ' - update'" disabled :checked="item.allow_update"
                                                 class="checkbox-custom" />
                                         </td>
                                         <td style="text-align: center;">
-                                            <input type="checkbox" :id="item.id" disabled :checked="item.allow_delete"
+                                            <input type="checkbox" :aria-label="item.name + ' - delete'" disabled :checked="item.allow_delete"
                                                 class="checkbox-custom" />
                                         </td>
                                         <td style="text-align: center;">
-                                            <input type="checkbox" :id="item.id" disabled :checked="item.allow_print"
+                                            <input type="checkbox" :aria-label="item.name + ' - print'" disabled :checked="item.allow_print"
                                                 class="checkbox-custom" />
                                         </td>
                                     </tr>
@@ -178,21 +182,21 @@
                 </div>
                 <div v-else>
                     <Form :validation-schema="validateResetPassword" @submit="resetPassword">
-                        <div class="form-group">
-                            <label>Password *</label>
+                        <div class="mb-3">
+                            <label for="user_manager-field-5">Password *</label>
                             <Field name="password" type="password" class="form-control" placeholder="Password *"
-                                v-model="password">
+                                v-model="password" id="user_manager-field-5">
                             </Field>
                             <ErrorMessage style="color: red;" name="password" />
                         </div>
-                        <div class="form-group">
-                            <label>Confirm Password *</label>
+                        <div class="mb-3">
+                            <label for="user_manager-field-6">Confirm Password *</label>
                             <Field name="confirmPassword" type="password" class="form-control"
-                                placeholder="Confirm Password *" v-model="confirmPassword">
+                                placeholder="Confirm Password *" v-model="confirmPassword" id="user_manager-field-6">
                             </Field>
                             <ErrorMessage style="color: red;" name="confirmPassword" />
                         </div>
-                        <button @click="isResetPassword = false" type="button" class="btn btn-light mr-2"
+                        <button @click="isResetPassword = false" type="button" class="btn btn-light me-2"
                             :disabled="disabled"><i :class="{
                                 'fa fa-spinner fa-spin': disabled,
                                 'fa fa-close': !disabled,
@@ -216,8 +220,9 @@
 import { Form, Field, ErrorMessage } from 'vee-validate';
 import * as yup from 'yup';
 import axios from 'axios';
-import swalNotif from '../Utils/swalNotif.js';
+import swalNotif from '../utils/swalNotif.js';
 import Swal from 'sweetalert2';
+import { mountPageTable, reloadPageTable, unmountPageTable } from '../utils/pageTable.js';
 
 export default {
     components: {
@@ -227,9 +232,9 @@ export default {
     },
     data() {
         return {
+            allowMobile: false,
             disabled: false,
             loading: true,
-            tableUserManager: "",
             page: "view",
             subPage: "general",
             isEdit: false,
@@ -247,7 +252,6 @@ export default {
             fullName: "",
             phoneNumber: "",
             email: "",
-            allowMobile: "true",
             previewImage: "/avatar.jpg",
             image: "",
             imageChange: false,
@@ -269,14 +273,14 @@ export default {
     methods: {
         get_user_manager() {
             const vm = this;
-            this.tableUserManager = $("#tableUserManager").DataTable(
+            mountPageTable(this, this.$refs.dataTable,
                 {
                     processing: true,
                     serverSide: true,
                     ajax: {
                         url: "/api/v1/web/user/manager/get",
                         headers: {
-                            token: localStorage.getItem('token')
+                            Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`
                         },
 
                     },
@@ -339,7 +343,7 @@ export default {
 
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -395,10 +399,11 @@ export default {
             frmData.append('phone', vm.phoneNumber);
             frmData.append('email', vm.email);
             frmData.append('role', vm.selectedRole);
+            frmData.append('allow_mobile', vm.allowMobile ? '1' : '0');
 
             axios.post("/api/v1/web/user/manager/add", frmData, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -406,7 +411,7 @@ export default {
                     vm.initValue();
                     vm.isEdit = false;
                     vm.getUserManagerById(res.data.data.id);
-                    swalNotif.success("Defaul Password : 123456");
+                    swalNotif.success("Default Password : 123456");
                 } else {
                     swalNotif.error(res.data.message);
                 }
@@ -427,13 +432,14 @@ export default {
             }
         },
         refresh_table() {
-            this.tableUserManager.ajax.reload();
+            reloadPageTable(this);
         },
         initValue() {
             this.subPage = "general";
             this.selectedRole = "";
             this.selectedDepartment = "";
             this.username = "";
+            this.allowMobile = false;
             this.fullName = "";
             this.phoneNumber = "";
             this.email = "";
@@ -452,12 +458,13 @@ export default {
                 id: id
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
                     vm.changePage('edit');
                     vm.username = res.data.data.user.username;
+                    vm.allowMobile = Boolean(res.data.data.user.allow_mobile);
                     vm.previewImage = res.data.data.user.image === null ? "/avatar.jpg" : "/image/user/get/" + res.data.data.user.image;
                     vm.fullName = res.data.data.user.full_name;
                     vm.phoneNumber = res.data.data.user.phone;
@@ -493,9 +500,10 @@ export default {
             frmData.append('phone', vm.phoneNumber);
             frmData.append('email', vm.email);
             frmData.append('role', vm.selectedRole);
+            frmData.append('allow_mobile', vm.allowMobile ? '1' : '0');
             axios.post("/api/v1/web/user/manager/edit", frmData, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -522,7 +530,7 @@ export default {
                 id: id
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -576,7 +584,7 @@ export default {
                 confirm_password: vm.confirmPassword
             }, {
                 headers: {
-                    token: localStorage.getItem('token'),
+                    Authorization: `Bearer ${sessionStorage.getItem('blinkit_token') || ''}`,
                 }
             }).then(res => {
                 if (res.data.status == 1) {
@@ -595,28 +603,25 @@ export default {
             });
         }
     },
-    mounted() {
+    async mounted() {
         const vm = this;
         this.loading = false;
-        setTimeout(() => {
-            this.get_user_manager();
-            this.getAditionalData();
-            $("#tableUserManager").on('click', '.btnEdit', function () {
-                const id = this.id;
-                vm.getUserManagerById(id);
-                vm.isEdit = true;
-            });
-            $("#tableUserManager").on('click', '.btnView', function () {
-                const id = this.id;
-                vm.getUserManagerById(id);
-                vm.isEdit = false;
-            });
-            $("#tableUserManager").on('click', '.btnDelete', function () {
-                const id = this.id;
-                const ctx = $(this);
-                vm.confimDelete(id, ctx);
-            });
-        }, 1);
+        await this.$nextTick();
+        if (!this.$refs.dataTable) return;
+        this.get_user_manager();
+        this.getAditionalData();
+        $(this.$refs.dataTable).on('click.blinkitTable', '.btnEdit', function () {
+            vm.getUserManagerById(this.id);
+            vm.isEdit = true;
+        }).on('click.blinkitTable', '.btnView', function () {
+            vm.getUserManagerById(this.id);
+            vm.isEdit = false;
+        }).on('click.blinkitTable', '.btnDelete', function () {
+            vm.confimDelete(this.id, $(this));
+        });
+    },
+    beforeUnmount() {
+        unmountPageTable(this);
     }
 }
 </script>

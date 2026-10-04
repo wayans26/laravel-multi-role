@@ -34,21 +34,8 @@ export default defineConfig({
         rollupOptions: {
             output: {
                 manualChunks: {
-                    // if (id.includes('node_modules')) {
-                    //     return id.toString().split('node_modules/')[1].split('/')[0].toString();
-                    // };
-                    // if (
-                    //     id.includes('resurces/js/Page/welcome.vue') ||
-                    //     id.includes('resurces/js/Page/asset_register.vue') ||
-                    //     id.includes('resurces/js/Page/asset_register_add.vue') ||
-                    //     id.includes('resurces/js/Page/asset_register_edit.vue')
-                    // ) {
-                    //     return 'asset_register';
-                    // }
-                    vue: ["vue", "vue-router"],
-                    sweetalert: ["sweetalert2"],
-                    apexcharts: ["apexcharts", "vue3-apexcharts"],
-                    vendor: ['js-file-download', 'vue3-carousel', '@chenfengyuan/vue-barcode', 'lodash.debounce', 'yup', 'vee-validate']
+                    vue: ['vue', 'vue-router'],
+                    sweetalert: ['sweetalert2'],
                 },
             },
         },

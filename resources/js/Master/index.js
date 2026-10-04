@@ -1,98 +1,74 @@
-import {
-    createApp
-} from 'vue';
-import master from '../Page/index.vue'
-import router from "../Router/index_route.js"
-
-import VueSweetalert2 from 'vue-sweetalert2';
-import 'sweetalert2/dist/sweetalert2.min.css';
-
-import {
-    VueDatePicker
-} from '@vuepic/vue-datepicker';
-import '@vuepic/vue-datepicker/dist/main.css'
-
-import vSelect from 'vue-select'
+import { createApp, reactive } from "vue";
+import master from "../Page/index.vue";
+import router from "../Router/index_route.js";
+import VueSweetalert2 from "vue-sweetalert2";
+import "sweetalert2/dist/sweetalert2.min.css";
+import vSelect from "vue-select";
 import "vue-select/dist/vue-select.css";
-import {
-    reactive
-} from 'vue';
-import axios from 'axios';
-
-import notification from '../Utils/notification.js';
-import breadCrumb from '../components/breadCrumb.vue';
-
-import print from 'vue3-print-nb'
-
-function roleCheck(parent) {
-    globalLoader.show = true;
-    return new Promise((resolve) => {
-        axios.post("/api/v1/web/auth/user/check", {
-            page: parent
-        }, {
-            headers: {
-                token: localStorage.getItem("token")
-            }
-        }).then((res) => {
-            resolve(res.data);
-            globalLoader.show = false;
-        }).catch((err) => {
-            notification.notif_error("Invalid Session, Please Login Again");
-            globalLoader.show = false;
-            resolve(err);
-        });
-    });
-}
-
-function getNavigation() {
-    return new Promise((resolve) => {
-        axios.post("/api/v1/web/user/navigation/get", {}, {
-            headers: {
-                token: localStorage.getItem("token")
-            }
-        }).then((res) => {
-            resolve(res.data.data);
-        }).catch((err) => {
-            resolve(err);
-        });
-    });
-}
+import axios from "../utils/http.js";
+import "../utils/ui.js";
+import breadCrumb from "../components/breadCrumb.vue";
 
 const app = createApp(master);
-const globalLoader = app.config.globalProperties.globalLoader = reactive({
-    show: true
+const globalLoader = reactive({ show: true });
+const globalBreadcrumb = reactive({ menu_group: "", menu_sub_group: "" });
+const navigation = reactive([]);
+Object.assign(app.config.globalProperties, {
+    globalLoader,
+    globalBreadcrumb,
+    globalNavigation: navigation,
 });
-
-const globalBreadCrumb = app.config.globalProperties.globalBreadcrumb = reactive({
-    menu_group: "",
-    menu_sub_group: ""
-});
-
-app.config.globalProperties.globalNavigation = await getNavigation();
-if (app.config.globalProperties.globalNavigation.status === 401) {
-    location.href = "/auth/login";
-}
-app.config.globalProperties.firstPage = app.config.globalProperties.globalNavigation[0].child[0].page_name;
-
-router.beforeEach(async (to, from, next) => {
-    let role = await roleCheck(to.meta.parent);
-    if (role.data) {
-        globalBreadCrumb.menu_group = role.data.menu_group;
-        globalBreadCrumb.menu_sub_group = role.data.menu_sub;
-    }
-    if (role) {
-        if (role.status === 401) {
-            location.href = "/auth/login";
+let navigationReady;
+router.beforeEach(async (to) => {
+    globalLoader.show = true;
+    try {
+        navigationReady ??= axios
+            .post("/api/v1/web/user/navigation/get")
+            .then(({ data }) => {
+                navigation.splice(
+                    0,
+                    navigation.length,
+                    ...data.data
+                        .map((group) => ({
+                            ...group,
+                            child: group.child.filter((child) =>
+                                router.hasRoute(child.page_name),
+                            ),
+                        }))
+                        .filter((group) => group.child.length),
+                );
+            })
+            .catch((error) => {
+                navigationReady = null;
+                throw error;
+            });
+        await navigationReady;
+        const { data } = await axios.post("/api/v1/web/auth/user/check", {
+            page: to.meta.parent,
+        });
+        Object.assign(globalBreadcrumb, {
+            menu_group: data.data?.menu_group || "Workspace",
+            menu_sub_group: data.data?.menu_sub || "Overview",
+        });
+        document.title = `${globalBreadcrumb.menu_sub_group || "Overview"} | BlinkIT Project`;
+        return true;
+    } catch (error) {
+        if (error.response?.status === 403) {
+            return to.name === "welcome" ? false : { name: "welcome" };
         }
+        if (![401, 419].includes(error.response?.status)) {
+            app.config.globalProperties.$swal?.({
+                icon: "error",
+                text: "Unable to connect. Please reload and try again.",
+            });
+        }
+        return false;
+    } finally {
+        globalLoader.show = false;
     }
-    next();
 });
-
-
-app.use(router);
 app.use(VueSweetalert2);
-app.use(print);
-app.component('VueDatePicker', VueDatePicker);
-app.component('v-select', vSelect);
-app.component('breadCrumb', breadCrumb);
-app.mount('#app');
+app.use(router);
+app.component("v-select", vSelect);
+app.component("breadCrumb", breadCrumb);
+app.mount("#app");
